@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import { contributions, hero, streak } from './cards.mjs';
 import { longestStreak, summarise } from './stats.mjs';
 
-const saved = () => JSON.parse(readFileSync(new URL('stats.json', import.meta.url), 'utf8'));
+// A frozen copy of stats.json. The daily refresh moves the live one past the dates these tests use.
+const saved = () => JSON.parse(readFileSync(new URL('fixtures/stats.json', import.meta.url), 'utf8'));
 
 // The same year of days with the counts replaced by `count(day)`.
 function withCounts(count) {
