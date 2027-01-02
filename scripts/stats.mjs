@@ -43,11 +43,13 @@ export function summarise(response) {
   return {
     login: user.login,
     since: `${MONTHS[joinedMonth - 1]} ${joinedYear}`,
+    joined: user.createdAt.slice(0, 10),
     asOf: `${day} ${MONTHS[month - 1].slice(0, 3)} ${year}`,
     total,
     // The calendar holds one year, so its total is "all time" only for an account younger than that.
     period: user.createdAt.slice(0, 10) >= days[0].date ? 'all time' : 'last 12 months',
     months: monthlyTotals(days, lastDate),
+    days: days.map(d => ({ date: d.date, count: d.contributionCount })),
     weeks: weeks.map(w => w.map(d => ({ weekday: d.weekday, count: d.contributionCount }))),
     weekdays,
     busiest,

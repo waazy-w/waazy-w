@@ -1,9 +1,9 @@
-"""Turn the three OFL fonts into scripts/fonts/glyphs.json (outlines + kerning).
+"""Turn the OFL font Geist into scripts/fonts/glyphs.json (outlines + kerning).
 
 Only needed to change a font. The card generator reads the JSON and has no dependencies.
   pip install fonttools uharfbuzz
-  python scripts/extract-glyphs.py BricolageGrotesque.ttf Inter.ttf JetBrainsMono.ttf
-The variable .ttf files are in github.com/google/fonts under ofl/.
+  python scripts/extract-glyphs.py 'Geist[wght].ttf'
+The variable .ttf file is in github.com/google/fonts under ofl/geist/.
 """
 import io
 import json
@@ -15,15 +15,8 @@ from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-CHARS = [chr(c) for c in range(32, 127)] + ["·", "•", "’"]
-bricolage, inter, mono = sys.argv[1:4]
-CUTS = {
-    "display": (bricolage, {"opsz": 96, "wdth": 100, "wght": 800}),
-    "heading": (bricolage, {"opsz": 48, "wdth": 100, "wght": 700}),
-    "sans": (inter, {"opsz": 14, "wght": 450}),
-    "sansBold": (inter, {"opsz": 14, "wght": 650}),
-    "mono": (mono, {"wght": 720}),
-}
+CHARS = [chr(c) for c in range(32, 127)]
+CUTS = {"regular": 400, "semibold": 600}
 
 
 class Pen(BasePen):
@@ -51,8 +44,8 @@ class Pen(BasePen):
 
 
 result = {}
-for name, (path, axes) in CUTS.items():
-    font = instantiateVariableFont(TTFont(path), axes)
+for name, weight in CUTS.items():
+    font = instantiateVariableFont(TTFont(sys.argv[1]), {"wght": weight})
     data = io.BytesIO()
     font.save(data)
     shaper = hb.Font(hb.Face(data.getvalue()))
@@ -70,12 +63,11 @@ for name, (path, axes) in CUTS.items():
         pen = Pen(glyphs)
         glyphs[cmap[ord(ch)]].draw(pen)
         chars[ch] = [width(ch), pen.out]
-    if name != "mono":
-        for a in CHARS:
-            for b in CHARS:
-                k = width(a + b) - chars[a][0] - chars[b][0]
-                if k:
-                    kern[a + b] = k
+    for a in CHARS:
+        for b in CHARS:
+            k = width(a + b) - chars[a][0] - chars[b][0]
+            if k:
+                kern[a + b] = k
     result[name] = {"upem": font["head"].unitsPerEm, "chars": chars, "kern": kern}
 
 out = pathlib.Path(__file__).parent / "fonts" / "glyphs.json"
