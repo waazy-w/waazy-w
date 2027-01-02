@@ -67,6 +67,12 @@ test('README and assets show the numbers in stats.json', () => {
   for (const [file, svg] of Object.entries(files)) assert.equal(read(`../assets/${file}`), svg, file);
 });
 
+// After a rename only one of the two may have been changed, and then the daily refresh stops.
+test('the query asks for the account that stats.json is about', () => {
+  const [, login] = read('stats.graphql').match(/\buser\(login: "([^"]+)"\)/);
+  assert.equal(login, JSON.parse(read('stats.json')).data.viewer.login);
+});
+
 test('the pictures hold nothing that runs or loads from elsewhere, and stay under 250 KB', () => {
   for (const file of readdirSync(here('../assets/'))) {
     const svg = read(`../assets/${file}`);

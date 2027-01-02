@@ -1,6 +1,6 @@
 # Names the account instead of asking for `viewer`: in the daily Action the viewer is a bot.
 {
-  viewer: user(login: "waazy-w") {
+  viewer: user(login: "imwaazy") {
     login
     createdAt
     followers { totalCount }
